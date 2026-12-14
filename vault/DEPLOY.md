@@ -12,7 +12,7 @@ the `LeafVault` implementation. The same build gives the same addresses on every
 |---|---|
 | LeafVaultFactory | `0x8a59Bf08A900Cc93e2df97A2Ed43490f5aB96DaF` |
 | LeafVault implementation | `0x8B65aa7b631596c528a4B5f9eCeda4bd5Ba7E604` |
-| CREATE2 salt | `keccak256("everleaf/leafvault/factory/v1")` = `0x9a2a8b5e855ca1a9c46905cb2793f50c0a5fa2624b3881373450dd9ac3a9dd1a` |
+| CREATE2 salt | `0x9a2a8b5e855ca1a9c46905cb2793f50c0a5fa2624b3881373450dd9ac3a9dd1a` (factory salt) |
 
 These addresses hold only for this exact source and compiler settings (the bytecode carries a metadata hash of the
 sources). Any change to `src/` moves them: re-run the dry run below and use what it prints. Both fork rehearsals

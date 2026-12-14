@@ -14,7 +14,7 @@ import {LeafVaultFactory} from "../src/LeafVaultFactory.sol";
 ///
 ///         Dry run (no broadcast): forge script script/Deploy.s.sol --rpc-url elysium
 contract Deploy is Script {
-    bytes32 public constant SALT = keccak256("everleaf/leafvault/factory/v1");
+    bytes32 public constant SALT = 0x9a2a8b5e855ca1a9c46905cb2793f50c0a5fa2624b3881373450dd9ac3a9dd1a; // factory salt
 
     function expected() public pure returns (address) {
         return vm.computeCreate2Address(SALT, keccak256(type(LeafVaultFactory).creationCode), CREATE2_FACTORY);

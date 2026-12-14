@@ -46,6 +46,17 @@ FUNDED = {
     "lpLocker": ("LeafLpLocker", "src/pools/LeafLpLocker.sol"),
 }
 PROJECTS = [("launch", LAUNCH), ("vault", VAULT), ("funded", FUNDED)]
+# The names qloak-ai.xyz/docs/contracts uses, per record key. The on-chain (Sourcify) name stays in "contract".
+DOCS_NAMES = {
+    "launch": {"factory": "QloakFactory", "router": "QloakRouter", "feeVault": "QloakFeeVault",
+               "escrow": "QloakEscrow", "locker": "QloakLocker", "hook": "QloakHook",
+               "tokenDeployer": "QloakTokenDeployer", "tokenImplementation": "QloakToken"},
+    "vault": {"factory": "QloakVaultFactory", "implementation": "QloakVault"},
+    "funded": {"fundedAccountFactory": "FundedAccountFactory", "fundedAccountImplementation": "FundedAccount",
+               "stakePool": "StakePool", "challengeRegistry": "ChallengeRegistry", "stakeOracle": "StakeOracle",
+               "tradeOracle": "TradeOracle", "spotReader": "SpotReader", "swapAdapter": "SwapAdapter",
+               "lpLocker": "LpLocker"},
+}
 TITLES = {"launch": "Launch (16 launch types)", "vault": "Qloak Vault", "funded": "Funded (stack deployed off)"}
 
 
@@ -65,7 +76,8 @@ def load():
             entry = {}
             for k, (name, src) in keys.items():
                 if k in flat:
-                    entry[k] = {"contract": pick(name, dex), "source": f"{proj}/{pick(src, dex)}", "address": flat[k]}
+                    entry[k] = {"name": DOCS_NAMES[proj][k], "contract": pick(name, dex), "source": f"{proj}/{pick(src, dex)}",
+                                "address": flat[k]}
             out.setdefault(cid, {})[proj] = entry
     return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
 
@@ -76,7 +88,7 @@ def per_chain_files(data):
         doc = {"chainId": int(cid), "chain": CHAINS[cid]["name"]}
         for proj, _ in PROJECTS:
             if proj in projs:
-                doc[proj] = {k: {"contract": v["contract"], "address": v["address"], "source": v["source"],
+                doc[proj] = {k: {"name": v["name"], "contract": v["contract"], "address": v["address"], "source": v["source"],
                                  "sourcify": SOURCIFY.format(chain=cid, address=v["address"])}
                              for k, v in projs[proj].items()}
         files[os.path.join(ROOT, "deployments", f"{cid}.json")] = json.dumps(doc, indent=2) + "\n"
@@ -92,19 +104,19 @@ def table(data):
         chains = [cid for cid in data if proj in data[cid]]
         lines += [f"### {TITLES[proj]}", "",
                   f"On {len(chains)} chains: " + ", ".join(f"{CHAINS[c]['name']} ({c})" for c in chains) + ".", "",
-                  "| Contract | Address | Sourcify |", "| --- | --- | --- |"]
+                  "| Contract | On-chain name | Source file | Address | Sourcify |", "| --- | --- | --- | --- | --- |"]
         for k in keys:
             rows = {}  # (contract, address) -> [chain ids]
             for cid in chains:
                 v = data[cid][proj].get(k)
                 if v:
-                    rows.setdefault((v["contract"], v["address"].lower(), v["address"]), []).append(cid)
-            for (name, _, addr), cids in rows.items():
-                label = name if k not in ("stakeOracle", "tradeOracle") else f"{name} ({k[:-6]})"
+                    rows.setdefault((v["name"], v["contract"], v["source"], v["address"].lower(), v["address"]), []).append(cid)
+            for (docs, name, src, _, addr), cids in rows.items():
+                label = docs
                 if k in ("tokenImplementation", "implementation", "fundedAccountImplementation"):
                     label += " (implementation)"
                 links = " · ".join(f"[{CHAINS[c]['short']}]({SOURCIFY.format(chain=c, address=addr)})" for c in cids)
-                lines.append(f"| `{label}` | `{addr}` | {links} |")
+                lines.append(f"| {label} | `{name}` | [`{src}`]({src}) | `{addr}` | {links} |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
